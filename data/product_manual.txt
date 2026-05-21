@@ -1,0 +1,16 @@
+PRODUCT MANUAL: VIDEO UPLOAD SYSTEM
+====================================
+VERSION: 2.1.0 (LATEST)
+
+TECHNICAL SPECIFICATIONS:
+- Maximum Resolution Supported: 1080p (Standard Users), 4K (Premium Users)
+- Supported Containers: MP4, MOV, AVI
+- Max File Size: 2GB per upload
+- Database Latency Threshold: 200ms (Anything higher triggers an auto-retry)
+
+KNOWN ISSUES:
+- Users uploading 4K videos on iPhone 12 and older may experience memory spikes.
+- Recommended Fix for 4K Upload Crashes: Increase "Upload Memory Buffer" to 512MB in the app settings.
+
+COMPANY POLICY:
+- If a Premium user experiences a crash, they should be offered a 10% discount code: "LOVALOYALTY".

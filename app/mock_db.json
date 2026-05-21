@@ -1,0 +1,14 @@
+{
+    "USR-101": {
+        "name": "Arjun Sharma",
+        "plan": "Premium",
+        "history": "Reported 2 app crashes last month. Uses iPhone 15.",
+        "status": "Active"
+    },
+    "USR-202": {
+        "name": "Priya Patel",
+        "plan": "Standard",
+        "history": "New user. No previous issues.",
+        "status": "Active"
+    }
+}

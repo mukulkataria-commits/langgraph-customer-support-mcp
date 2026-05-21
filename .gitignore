@@ -1,0 +1,24 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+ai_env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Credentials & API keys (CRITICAL)
+.env
+
+# Editor settings
+.vscode/
+.idea/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
