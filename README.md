@@ -1,5 +1,10 @@
 # 🤖 AI Customer Support & Automation System
 
+> [!TIP]
+> ### 🎬 Recruiter & Hiring Manager Quick Demo (1-Click)
+> * **[Watch the 2-Minute Video Walkthrough](https://loom.com) (Recommended)** — *See the multi-agent orchestration, dynamic routing, RAG manual search, database tools, human approval, and caching latency benchmark in action!*
+> * **[Live Swagger API Documentation Page](https://your-app.render.com/docs)** — *Try it out directly inside your browser.*
+
 An enterprise-grade, stateful AI customer support agent and brief-drafting automation pipeline built using **LangGraph**, **FastAPI**, **FastMCP (Model Context Protocol)**, **ChromaDB**, and **Redis**.
 
 The system acts as an intelligent routing and resolution agent. It classifies customer tickets, pulls context from vector product manuals (RAG) and customer databases (MCP), drafts engineering briefs, executes automated tasks, performs AI-critic quality validation with self-correcting routing loops, and incorporates Human-in-the-Loop oversight.
