@@ -7,7 +7,10 @@ from langchain_text_splitters import CharacterTextSplitter
 embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 def initialize_rag():
-    """Reads the manual, splits it, and saves it to a vector database."""
+    """
+    Reads the manual and performs Semantic/Structure-based chunking (Question 49).
+    Splits text by paragraph headers/newlines (\n\n) to preserve context continuity.
+    """
     manual_path = "data/product_manual.txt"
     if not os.path.exists(manual_path):
         return None
@@ -15,9 +18,9 @@ def initialize_rag():
     with open(manual_path, "r", encoding="utf-8") as f:
         text = f.read()
         
-    # Split the manual into smaller pieces (chunks)
-    text_splitter = CharacterTextSplitter(chunk_size=200, chunk_overlap=20)
-    chunks = text_splitter.split_text(text)
+    # Semantic chunking: split by paragraphs to keep logical groups intact
+    paragraphs = text.split("\n\n")
+    chunks = [p.strip() for p in paragraphs if p.strip()]
     
     # Create the Vector Database in memory
     vectorstore = Chroma.from_texts(
@@ -31,12 +34,37 @@ def initialize_rag():
 vector_db = initialize_rag()
 
 def query_rag(query: str) -> str:
-    """Search for the most relevant info in the manual."""
+    """
+    Search for the most relevant info using Retrieve-and-Re-rank strategy (Question 33).
+    Fetches the top 5 candidates and re-ranks them to select the top 2.
+    """
     if not vector_db:
         return "Manual not found."
         
-    # Find the top 2 most relevant chunks
-    docs = vector_db.similarity_search(query, k=2)
+    # 1. Retrieval Phase: Fetch top 5 candidates (k=5)
+    candidates = vector_db.similarity_search(query, k=5)
+    if not candidates:
+        return ""
+        
+    # 2. Re-ranking Phase: Score each chunk based on exact match intersection & domain term boots
+    query_lower = query.lower()
+    query_words = set(query_lower.split())
     
-    context = "\n".join([doc.page_content for doc in docs])
+    def score_chunk(doc):
+        content_lower = doc.page_content.lower()
+        # Word overlap score
+        overlap = sum(1 for w in query_words if w in content_lower)
+        # Domain boost logic (matches key problem indicators)
+        boosts = ["crash", "resolution", "premium", "buffer", "policy", "loyalty"]
+        boost_score = sum(2 for b in boosts if b in content_lower and b in query_lower)
+        return overlap + boost_score
+
+    # Sort candidates by relevance score in descending order
+    ranked_candidates = sorted(candidates, key=score_chunk, reverse=True)
+    
+    # 3. Selection Phase: Pick the top 2 best chunks
+    top_chunks = ranked_candidates[:2]
+    
+    context = "\n\n".join([doc.page_content for doc in top_chunks])
     return context
+
