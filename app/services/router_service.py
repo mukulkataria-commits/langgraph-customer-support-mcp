@@ -27,34 +27,28 @@ fast_llm = ChatGroq(
     api_key=GROQ_API_KEY
 )
 
-# REASONING/COMPLEX MODEL: DeepSeek Chat (with Fallback to Groq Llama 3.3 70B)
+# REASONING/COMPLEX MODEL: Groq Llama 3.3 70B (Bypassing DeepSeek due to API credits)
 # Simple tasks use Llama-3.1-8B-Instant (fast and cheap).
-# Complex tasks route to a larger reasoning model.
-try:
-    if DEEPSEEK_API_KEY and not DEEPSEEK_API_KEY.startswith("sk-your-key"):
-        deepseek_llm = ChatOpenAI(
-            temperature=0.2,
-            model_name="deepseek-chat",
-            api_key=DEEPSEEK_API_KEY,
-            base_url="https://api.deepseek.com"
-        )
-    else:
-        deepseek_llm = None
-except Exception as e:
-    print(f"Failed to initialize DeepSeek: {e}")
-    deepseek_llm = None
-
-groq_large_llm = ChatGroq(
+# Complex tasks route to the larger Llama-3.3-70B model.
+reasoning_llm = ChatGroq(
     temperature=0.2,
     model_name="llama-3.3-70b-versatile",
     api_key=GROQ_API_KEY
 )
 
-# If DeepSeek is available, use it with fallback to Groq 70B, otherwise use Groq 70B directly
-if deepseek_llm:
-    reasoning_llm = deepseek_llm.with_fallbacks([groq_large_llm])
-else:
-    reasoning_llm = groq_large_llm
+# Note: If you get DeepSeek credits later, you can swap it back to DeepSeek Chat:
+# try:
+#     reasoning_llm = ChatOpenAI(
+#         temperature=0.2,
+#         model_name="deepseek-chat",
+#         api_key=DEEPSEEK_API_KEY,
+#         base_url="https://api.deepseek.com"
+#     ).with_fallbacks([
+#         ChatGroq(temperature=0.2, model_name="llama-3.3-70b-versatile", api_key=GROQ_API_KEY)
+#     ])
+# except Exception:
+#     reasoning_llm = ...
+
 
 
 # ==========================================
