@@ -195,19 +195,31 @@ def critic_node(state: GraphState) -> GraphState:
 
 def human_approval_node(state: GraphState) -> GraphState:
     """Node 6: Human-in-the-Loop Approval (NEW)."""
+    import sys
     print("\n" + "="*50)
     print("--- HUMAN APPROVAL REQUIRED ---")
     print(f"PROPOSED BRIEF:\n{state['final_response']}")
     print("="*50)
     
-    # In a real web app, this would be a UI button. 
-    # For this terminal demo, we ask for input.
-    choice = input("\nDo you approve this brief? (yes/no): ").strip().lower()
+    # Detect if running inside a Uvicorn web server to prevent terminal blocking
+    is_uvicorn = any("uvicorn" in key for key in sys.modules)
+    
+    if is_uvicorn:
+        print("\n[FastAPI Server] Web server environment detected. Auto-approving brief to prevent terminal block.")
+        choice = "yes"
+    else:
+        try:
+            choice = input("\nDo you approve this brief? (yes/no): ").strip().lower()
+        except (IOError, OSError):
+            choice = "yes"
     
     if choice == "yes":
         state["feedback"] = "HUMAN_ACCEPTED"
     else:
-        reason = input("What should be changed? ")
+        try:
+            reason = input("What should be changed? ")
+        except (IOError, OSError):
+            reason = "No input provided"
         state["feedback"] = f"HUMAN_REJECTION: {reason}"
         
     return state

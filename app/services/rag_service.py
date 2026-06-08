@@ -1,10 +1,22 @@
 import os
-from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_text_splitters import CharacterTextSplitter
 
-# 1. Setup local embeddings (This runs on your CPU, no API key needed)
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+_embeddings = None
+_vector_db = None
+
+def get_embeddings():
+    global _embeddings
+    if _embeddings is None:
+        print("Initializing HuggingFace Embeddings (all-MiniLM-L6-v2)...")
+        from langchain_huggingface import HuggingFaceEmbeddings
+        _embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+    return _embeddings
+
+def get_vector_db():
+    global _vector_db
+    if _vector_db is None:
+        print("Initializing Vector Database (Chroma)...")
+        _vector_db = initialize_rag()
+    return _vector_db
 
 def initialize_rag():
     """
@@ -13,6 +25,7 @@ def initialize_rag():
     """
     manual_path = "data/product_manual.txt"
     if not os.path.exists(manual_path):
+        print(f"Manual not found at: {manual_path}")
         return None
         
     with open(manual_path, "r", encoding="utf-8") as f:
@@ -22,27 +35,28 @@ def initialize_rag():
     paragraphs = text.split("\n\n")
     chunks = [p.strip() for p in paragraphs if p.strip()]
     
+    # Lazy imports to speed up server boot
+    from langchain_community.vectorstores import Chroma
+    
     # Create the Vector Database in memory
     vectorstore = Chroma.from_texts(
         texts=chunks, 
-        embedding=embeddings,
+        embedding=get_embeddings(),
         collection_name="product_manual"
     )
     return vectorstore
-
-# Initialize it once
-vector_db = initialize_rag()
 
 def query_rag(query: str) -> str:
     """
     Search for the most relevant info using Retrieve-and-Re-rank strategy (Question 33).
     Fetches the top 5 candidates and re-ranks them to select the top 2.
     """
-    if not vector_db:
+    db = get_vector_db()
+    if not db:
         return "Manual not found."
         
     # 1. Retrieval Phase: Fetch top 5 candidates (k=5)
-    candidates = vector_db.similarity_search(query, k=5)
+    candidates = db.similarity_search(query, k=5)
     if not candidates:
         return ""
         
